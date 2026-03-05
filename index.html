@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>印象派：光与色彩的革命 - Editorial Ink Edition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=EB+Garamond:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #050505;
+            --paper: #F3F0EB;
+            --accent: #D22B1E;
+            --font-display: "Bodoni Moda", serif;
+            --font-body: "EB Garamond", serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--paper);
+            color: var(--ink);
+            font-family: var(--font-body);
+            overflow: hidden; /* 由容器处理滚动 */
+        }
+
+        /* 纸张质感蒙版 */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        .presentation {
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+
+        section {
+            height: 100vh;
+            width: 100%;
+            scroll-snap-align: start;
+            position: relative;
+            padding: 60px;
+            display: grid;
+            overflow: hidden;
+            border-bottom: 1px solid rgba(5, 5, 5, 0.05);
+        }
+
+        h1, h2 {
+            font-family: var(--font-display);
+            text-transform: uppercase;
+            line-height: 0.9;
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            max-width: 40ch;
+        }
+
+        .page-num {
+            position: absolute;
+            bottom: 40px;
+            right: 40px;
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .accent-line {
+            background-color: var(--accent);
+            height: 2px;
+        }
+
+        /* 第一页：封面 */
+        #cover {
+            grid-template-columns: 1fr;
+            place-content: center;
+            text-align: center;
+        }
+        #cover h1 {
+            font-size: 15vw;
+            letter-spacing: -0.05em;
+            margin-bottom: 20px;
+        }
+        #cover .subtitle {
+            font-size: 1.5rem;
+            letter-spacing: 0.3em;
+            font-weight: 300;
+        }
+        #cover .line {
+            width: 100px;
+            height: 4px;
+            background: var(--accent);
+            margin: 40px auto;
+        }
+
+        /* 第二页：定义 */
+        #definition {
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+        #definition .title-col {
+            grid-column: 1 / 3;
+        }
+        #definition h2 { font-size: 8rem; margin-bottom: 40px; }
+        #definition .feature-list {
+            margin-top: 60px;
+            border-left: 2px solid var(--ink);
+            padding-left: 30px;
+        }
+        #definition .feature-list li {
+            list-style: none;
+            margin-bottom: 20px;
+            font-style: italic;
+            font-size: 1.4rem;
+        }
+
+        /* 第三页：历史背景 */
+        #history {
+            grid-template-columns: 2fr 1fr;
+        }
+        #history .year {
+            font-size: 20rem;
+            font-family: var(--font-display);
+            color: var(--accent);
+            position: absolute;
+            top: -40px;
+            left: -20px;
+            opacity: 0.1;
+            z-index: 0;
+        }
+        #history .content {
+            z-index: 1;
+            align-self: end;
+        }
+        #history h2 { font-size: 5rem; margin-bottom: 20px; }
+
+        /* 第四、五、六页：艺术家 */
+        .artist-page {
+            grid-template-columns: 1fr 1.5fr;
+        }
+        .artist-page .name-side {
+            writing-mode: vertical-rl;
+            text-align: right;
+            border-right: 1px solid var(--ink);
+            padding-right: 20px;
+        }
+        .artist-page h2 { font-size: 10rem; }
+        .artist-page .works {
+            padding-left: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .artist-page .quote {
+            font-style: italic;
+            font-size: 2rem;
+            margin-top: 40px;
+            color: var(--accent);
+        }
+
+        /* 第七页：技法 */
+        #technique {
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        #technique h2 { grid-column: 1 / 5; font-size: 6rem; margin-bottom: 40px; }
+        #technique .tech-card {
+            border-top: 1px solid var(--ink);
+            padding-top: 20px;
+        }
+        #technique .num { font-family: var(--font-display); font-size: 3rem; color: var(--accent); display: block; margin-bottom: 10px; }
+
+        /* 第八页：色彩 */
+        #color {
+            background-color: var(--ink);
+            color: var(--paper);
+        }
+        #color .accent-line { background-color: var(--paper); }
+        #color h2 { font-size: 8rem; color: var(--accent); }
+        #color .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            margin-top: 40px;
+            gap: 100px;
+        }
+
+        /* 第九页：遗产 */
+        #legacy {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        #legacy h2 { font-size: 12vw; margin-bottom: 20px; border-bottom: 8px solid var(--accent); }
+
+        /* 第十页：结语 */
+        #outro {
+            place-content: center;
+            text-align: center;
+        }
+        #outro blockquote {
+            font-family: var(--font-display);
+            font-size: 3.5rem;
+            line-height: 1.2;
+            font-weight: 700;
+        }
+        #outro cite {
+            display: block;
+            margin-top: 40px;
+            font-style: normal;
+            font-size: 1.2rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+
+        /* 响应式辅助 */
+        @media (max-width: 768px) {
+            section { padding: 30px; }
+            h2 { font-size: 4rem !important; }
+            .artist-page { grid-template-columns: 1fr; }
+            .artist-page .name-side { writing-mode: horizontal-tb; text-align: left; border-right: none; border-bottom: 1px solid var(--ink); padding-bottom: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="presentation" id="presentation">
+    <!-- 1. 封面 -->
+    <section id="cover">
+        <div class="line"></div>
+        <h1>印象派</h1>
+        <div class="subtitle">光与色彩的革命</div>
+        <p style="margin: 40px auto 0; font-style: italic;">THE REVOLUTION OF LIGHT AND COLOR</p>
+        <div class="page-num">01</div>
+    </section>
+
+    <!-- 2. 什么是印象派 -->
+    <section id="definition">
+        <div class="title-col">
+            <p style="text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 10px;">Definition</p>
+            <h2>什么是<br><span style="color: var(--accent);">印象派?</span></h2>
+            <p>印象派（Impressionism）是19世纪后期产生于法国的艺术运动。它不再追求传统绘画中的写实细节，而是捕捉瞬间的视觉印象。</p>
+        </div>
+        <div class="feature-list">
+            <li>捕捉瞬间的光影变化</li>
+            <li>户外写生（En Plein Air）</li>
+            <li>快速、细碎的笔触</li>
+            <li>明亮的纯色并置</li>
+        </div>
+        <div class="page-num">02</div>
+    </section>
+
+    <!-- 3. 历史背景 -->
+    <section id="history">
+        <div class="year">1874</div>
+        <div class="content">
+            <p style="color: var(--accent); font-weight: 700; margin-bottom: 20px;">HISTORICAL BACKGROUND</p>
+            <h2>无名画家、雕刻家、版画家协会</h2>
+            <p>1874年4月，一群被官方沙龙拒绝的艺术家在巴黎举办了独立展览。莫奈的作品《印象·日出》遭到评论家路易·勒鲁瓦的嘲讽，他挖苦地称这群人为"印象主义者"，却无意间命名了一个时代。</p>
+        </div>
+        <div class="page-num">03</div>
+    </section>
+
+    <!-- 4. 莫奈 -->
+    <section id="monet" class="artist-page">
+        <div class="name-side">
+            <h2>CLAUDE MONET</h2>
+        </div>
+        <div class="works">
+            <p style="margin-bottom: 20px;">光的诗人</p>
+            <p>克劳德·莫奈是印象派的灵魂。他一生都在追逐光线在同一物体上随时间变化的微妙差异。</p>
+            <div class="quote">"我捕捉的是氛围，而非物体本身。"</div>
+            <p style="margin-top: 30px; font-weight: 700;">代表作：<br>《睡莲》系列<br>《印象·日出》<br>《卢昂大教堂》系列</p>
+        </div>
+        <div class="page-num">04</div>
+    </section>
+
+    <!-- 5. 雷诺阿 -->
+    <section id="renoir" class="artist-page">
+        <div class="name-side">
+            <h2 style="color: var(--accent);">RENOIR</h2>
+        </div>
+        <div class="works">
+            <p style="margin-bottom: 20px;">欢愉的色彩</p>
+            <p>皮埃尔-奥古斯特·雷诺阿专注于捕捉生活中的喜悦。他的画作中充满了闪烁的阳光、斑驳的树影和红润的脸庞。</p>
+            <div class="quote">"绘画应该是快乐、漂亮和可爱的。"</div>
+            <p style="margin-top: 30px; font-weight: 700;">代表作：<br>《煎饼磨坊的舞会》<br>《船上的午宴》</p>
+        </div>
+        <div class="page-num">05</div>
+    </section>
+
+    <!-- 6. 德加 -->
+    <section id="degas" class="artist-page">
+        <div class="name-side">
+            <h2>EDGAR DEGAS</h2>
+        </div>
+        <div class="works">
+            <p style="margin-bottom: 20px;">动态的瞬间</p>
+            <p>与其他印象派画家不同，德加更倾向于研究人体动态。他以独特的视角观察舞者和赛马，创造了极具现代感的构图。</p>
+            <div class="quote">"艺术不是你看到的，而是你让别人看到的。"</div>
+            <p style="margin-top: 30px; font-weight: 700;">代表作：<br>《舞台上的舞女》<br>《调整舞鞋的舞者》</p>
+        </div>
+        <div class="page-num">06</div>
+    </section>
+
+    <!-- 7. 技法革新 -->
+    <section id="technique">
+        <h2>TECHNIQUE</h2>
+        <div class="tech-card">
+            <span class="num">01</span>
+            <h3>色彩分割</h3>
+            <p>不混合颜料，而是将色点直接涂在画布上，让观者的眼睛在远处完成色彩混合。</p>
+        </div>
+        <div class="tech-card">
+            <span class="num">02</span>
+            <h3>厚涂法</h3>
+            <p>使用厚重的油彩（Impasto）增加画面的立体感和光泽感。</p>
+        </div>
+        <div class="tech-card">
+            <span class="num">03</span>
+            <h3>湿画法</h3>
+            <p>在底色未干时继续覆盖，创造出柔和、模糊的边缘。</p>
+        </div>
+        <div class="tech-card">
+            <span class="num">04</span>
+            <h3>非传统视角</h3>
+            <p>受到摄影和日本浮世绘的影响，画面剪裁更加随机、自然。</p>
+        </div>
+        <div class="page-num">07</div>
+    </section>
+
+    <!-- 8. 色彩理论 -->
+    <section id="color">
+        <div style="border-top: 2px solid var(--accent); padding-top: 20px;">
+            <p style="letter-spacing: 0.3em; margin-bottom: 20px;">COLOR THEORY</p>
+            <h2>阴影中<br>没有黑色</h2>
+            <div class="grid-layout">
+                <p>印象派画家发现阴影并非黑色或灰色，而是包含了环境色的补色。他们利用光学分析，将光谱中的纯色直接并置，创造出前所未有的亮度。</p>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <div style="width: 50px; height: 50px; background: #FFD700;"></div>
+                    <div style="width: 50px; height: 50px; background: #4B0082;"></div>
+                    <span style="font-family: var(--font-display);">Complementary Pairs</span>
+                </div>
+            </div>
+        </div>
+        <div class="page-num">08</div>
+    </section>
+
+    <!-- 9. 影响与遗产 -->
+    <section id="legacy">
+        <p style="color: var(--accent); margin-bottom: 20px;">INFLUENCE & LEGACY</p>
+        <h2>现代艺术之父</h2>
+        <p style="text-align: center; max-width: 60ch;">印象派彻底打破了欧洲绘画持续数百年的模仿自然（Mimesis）传统。它为后印象派（梵高、塞尚）、野兽派和抽象主义铺平了道路，宣告了现代主义的到来。</p>
+        <div class="page-num">09</div>
+    </section>
+
+    <!-- 10. 结语 -->
+    <section id="outro">
+        <div style="max-width: 800px; margin: 0 auto;">
+            <blockquote>"我必须画画，就像我必须呼吸一样。我追求的是那种瞬间的、永恒的真实。"</blockquote>
+            <cite>— Claude Monet</cite>
+            <div class="accent-line" style="width: 200px; margin: 60px auto 0;"></div>
+        </div>
+        <div class="page-num">10</div>
+    </section>
+</div>
+
+<script>
+    const presentation = document.getElementById('presentation');
+    const sections = document.querySelectorAll('section');
+    let currentIndex = 0;
+
+    // 键盘导航
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') {
+            if (currentIndex < sections.length - 1) {
+                currentIndex++;
+                scrollToSection(currentIndex);
+            }
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+            if (currentIndex > 0) {
+                currentIndex--;
+                scrollToSection(currentIndex);
+            }
+        }
+    });
+
+    function scrollToSection(index) {
+        sections[index].scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // 更新索引（基于滚动位置）
+    presentation.addEventListener('scroll', () => {
+        const index = Math.round(presentation.scrollTop / window.innerHeight);
+        currentIndex = index;
+    });
+</script>
+
+</body>
+</html>
